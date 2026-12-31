@@ -1,26 +1,27 @@
-GO = go.exe
+GO = go
 GOFLAGS = 
-LOX_BINARY = cmd/loxogon/loxogon.exe
-PWSH = pwsh.exe -Command
 
 .PHONY: all
-all: loxogon-wasm test run-loxogon
+all: loxogon loxogon-wasm
 
 .PHONY: run-loxogon
-run-loxogon: loxogon
-	cd loxogon && "./$(LOX_BINARY)"
+run-loxogon:
+	$(GO) -C loxogon/cmd/loxogon run .
 
 .PHONY: loxogon
 loxogon:
-	$(GO) build -C loxogon/cmd/loxogon $(GOFLAGS) 
+	$(GO) -C loxogon/cmd/loxogon build $(GOFLAGS) 
 
 .PHONY: loxogon-wasm
+# VAR=val cmd syntax doesn't work on Windows, this requires GNU Make
+loxogon-wasm: export GOOS=js
+loxogon-wasm: export GOARCH=wasm
 loxogon-wasm:
-	$(PWSH) '$$env:GOOS="js"; $$env:GOARCH="wasm"; go build -C loxogon/cmd/wasm $(GOFLAGS) -o ../../../playground/loxogon.wasm'
+	$(GO) -C loxogon/cmd/wasm build $(GOFLAGS) -o ../../../playground/loxogon.wasm
 
 .PHONY: test
 test:
-	cd loxogon && $(GO) test ./...
+	$(GO) -C loxogon test $(GOFLAGS) ./...
 
 .PHONY: build-dll
 build-dll:
