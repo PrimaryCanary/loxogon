@@ -2,6 +2,22 @@ const go = new Go();
 
 let wasmInstance = null;
 
+const source = document.getElementById("source");
+const lineNumbers = document.getElementById("line-numbers");
+
+function updateLineNumbers(sourceText) {
+    const lineCount = sourceText.split("\n").length;
+    return Array.from(
+        { length: lineCount },
+        (_, index) => index + 1,
+    ).join("\n");
+}
+
+function renderLineNumbers() {
+    lineNumbers.textContent = updateLineNumbers(source.value);
+    lineNumbers.scrollTop = source.scrollTop;
+}
+
 async function initWasm() {
     const result = await WebAssembly.instantiateStreaming(
         fetch("loxogon.wasm"),
@@ -13,8 +29,7 @@ async function initWasm() {
     go.run(wasmInstance);
 }
 
-async function runCode() {
-    const src = document.getElementById("source").value;
+async function runCode(sourceText) {
     const output = document.getElementById("output");
 
     if (!window.runLox) {
@@ -26,7 +41,7 @@ async function runCode() {
         output.textContent = "Running...\n";
         // ????????, wait for DOM update I think
         await sleep(10);
-        const result = await window.runLox(src);
+        const result = await window.runLox(sourceText);
         output.textContent = "";
         if (result.stdout) {
             output.textContent = result.stdout;
@@ -49,10 +64,8 @@ async function sleep(ms) {
     });
 }
 
-function share() {
-    const code = encodeURIComponent(
-        document.getElementById("source").value,
-    );
+function share(sourceText) {
+    const code = encodeURIComponent(sourceText);
 
     const url = `${location.origin}${location.pathname}?code=${code}`;
 
@@ -65,7 +78,8 @@ function loadSharedCode() {
     const code = params.get("code");
 
     if (code) {
-        document.getElementById("source").value = decodeURIComponent(code);
+        source.value = decodeURIComponent(code);
+        renderLineNumbers();
     }
 }
 
@@ -118,13 +132,20 @@ function loadExample() {
 
     if (!key) return;
 
-    document.getElementById("source").value = examples[key];
+    source.value = examples[key];
+    renderLineNumbers();
 }
 
 document.getElementById("examples").addEventListener("input", loadExample);
-document.getElementById("run").onclick = runCode;
-document.getElementById("share").onclick = share;
+document.getElementById("run").onclick = () => runCode(source.value);
+document.getElementById("share").onclick = () => share(source.value);
 
 loadExample();
 loadSharedCode();
+renderLineNumbers();
 initWasm();
+
+source.addEventListener("input", renderLineNumbers);
+source.addEventListener("scroll", () => {
+    lineNumbers.scrollTop = source.scrollTop;
+});
