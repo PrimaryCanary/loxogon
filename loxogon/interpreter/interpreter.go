@@ -43,7 +43,9 @@ func (i *Interpreter) Evaluate(expr ast.Expr) (LoxObject, error) {
 		if err != nil {
 			return LoxObject{}, err
 		}
-		i.env.Assign(expr.Tok, value)
+		if err := i.env.Assign(expr.Tok, value); err != nil {
+			return LoxObject{}, err
+		}
 		return value, nil
 	case ast.GROUPING:
 		value, err := i.Evaluate(expr.Children[0])

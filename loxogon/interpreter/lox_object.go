@@ -49,6 +49,10 @@ func (lf LoxFunction) Arity() int {
 	return len(lf.Decl.Tokens) - 1
 }
 
+func (lf LoxFunction) String() string {
+	return "<fn " + lf.Decl.Tokens[0].Lexeme + ">"
+}
+
 type nativeClock struct{}
 
 func (n nativeClock) Call(i *Interpreter, args []LoxObject) (LoxObject, error) {
@@ -57,6 +61,10 @@ func (n nativeClock) Call(i *Interpreter, args []LoxObject) (LoxObject, error) {
 
 func (n nativeClock) Arity() int {
 	return 0
+}
+
+func (nativeClock) String() string {
+	return "<native fn>"
 }
 
 func (lo LoxObject) String() string {

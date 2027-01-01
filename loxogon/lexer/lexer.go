@@ -28,7 +28,7 @@ func (l *Lexer) ScanTokens() ([]ast.Token, error) {
 
 	l.toks = append(l.toks,
 		ast.Token{Kind: ast.EOF,
-			Lexeme: "", Literal: "", Line: l.line})
+			Lexeme: "", Literal: nil, Line: l.line})
 	return l.toks, nil
 }
 

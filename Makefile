@@ -1,5 +1,6 @@
 GO = go
 GOFLAGS = 
+FUZZTIME = 30s
 
 .PHONY: all
 all: loxogon loxogon-wasm
@@ -22,6 +23,10 @@ loxogon-wasm:
 .PHONY: test
 test:
 	$(GO) -C loxogon test $(GOFLAGS) ./...
+
+.PHONY: fuzz
+fuzz:
+	$(GO) -C loxogon test $(GOFLAGS) ./parser -fuzz=FuzzParse -fuzztime=$(FUZZTIME)
 
 .PHONY: build-dll
 build-dll:
